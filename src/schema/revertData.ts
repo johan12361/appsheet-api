@@ -31,8 +31,8 @@ export function revertData(
   for (const [key, value] of Object.entries(schema)) {
     const itemKey = value.key ?? key
     const fieldValue = data[key]
-    const hasValue = fieldValue !== undefined
-    const hasDefault = value.default !== undefined
+    const hasValue = fieldValue !== undefined && fieldValue !== null
+    const hasDefault = value.default !== undefined && value.default !== null
 
     if (!hasValue && !(setDefault && hasDefault)) {
       continue
