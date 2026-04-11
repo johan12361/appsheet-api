@@ -348,8 +348,8 @@ function revertData(config, data, schema, setDefault = true) {
   for (const [key, value] of Object.entries(schema)) {
     const itemKey = value.key ?? key;
     const fieldValue = data[key];
-    const hasValue = fieldValue !== void 0;
-    const hasDefault = value.default !== void 0;
+    const hasValue = fieldValue !== void 0 && fieldValue !== null;
+    const hasDefault = value.default !== void 0 && value.default !== null;
     if (!hasValue && !(setDefault && hasDefault)) {
       continue;
     }
