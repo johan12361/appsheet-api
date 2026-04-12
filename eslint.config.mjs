@@ -35,6 +35,6 @@ export default [
     }
   },
   {
-    ignores: ['dist/**', 'node_modules/**', 'volume/**', 'playground/**', '**/*.mjs']
+    ignores: ['dist/**', 'node_modules/**', 'volume/**', '**/*.mjs']
   }
 ]

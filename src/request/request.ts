@@ -15,8 +15,8 @@ export async function makeRequest(
   config: Config,
   table: string,
   action: string,
-  properties: Properties = {},
-  rows: Row | Row[]
+  rows: Row | Row[],
+  properties: Properties = {}
 ): Promise<AppsheetData[]> {
   const apiUrl = `${clientConfig.url}/api/v2/apps/${credentials.appId}/tables/${table}/Action?applicationAccessKey=${credentials.apiKey}`
 
@@ -32,7 +32,7 @@ export async function makeRequest(
       UserSettings: clientConfig.userSettings,
       ...properties
     },
-    Rows: !Array.isArray(rows) ? [rows] : rows
+    Rows: Array.isArray(rows) ? rows : [rows]
   }
 
   const maxRetries = config.maxRetriesOnRateLimit ?? 3

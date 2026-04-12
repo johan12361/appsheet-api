@@ -1,6 +1,6 @@
 import { makeRequest } from '../../request/request.js'
-import { buildData } from '../buildData.js'
-import { revertData } from '../revertData.js'
+import { buildDataToApp } from '../buildDataToApp.js'
+import { buildDataToApi } from '../buildDataToApi.js'
 
 import type { ObjectData } from '../../types/objectData.js'
 import type { Credentials, ClientConfig, Config } from '../../types/client.js'
@@ -15,7 +15,7 @@ export async function deleteRecord<T>(
   data: Partial<T>,
   properties: Properties = {}
 ): Promise<T> {
-  const primaryKeyEntry = Object.entries(dataSchema).find(([, value]) => value.primary === true)
+  const primaryKeyEntry = Object.entries(dataSchema).find(([, value]) => 'primary' in value && value.primary === true)
   if (!primaryKeyEntry) {
     throw new Error('No primary key found in schema (property with primary: true)')
   }
@@ -30,10 +30,10 @@ export async function deleteRecord<T>(
   if (config.sendRawData) {
     row = data as Row
   } else {
-    row = revertData(config, data as Record<string, unknown>, dataSchema, false)
+    row = buildDataToApi(config, data as Record<string, unknown>, dataSchema, false)
   }
 
-  const response = await makeRequest(credentials, clientConfig, config, schemaId, 'Delete', properties, row)
+  const response = await makeRequest(credentials, clientConfig, config, schemaId, 'Delete', row, properties)
 
   const singleItem = response[0]
 
@@ -41,6 +41,6 @@ export async function deleteRecord<T>(
     return singleItem as unknown as T
   }
 
-  const result: T = buildData<T>(config, singleItem, dataSchema)
+  const result: T = buildDataToApp<T>(config, singleItem, dataSchema)
   return result
 }

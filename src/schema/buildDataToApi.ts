@@ -1,0 +1,67 @@
+import { toString } from './buildDataToApi/toString.js'
+import { toBool } from './buildDataToApi/toBool.js'
+import { toInteger } from './buildDataToApi/toInteger.js'
+import { toNumber } from './buildDataToApi/toNumber.js'
+import { toDate } from './buildDataToApi/toDate.js'
+import { toArray } from './buildDataToApi/toArray.js'
+
+import type { Row } from '../types/request.js'
+import type { Config } from '../types/client.js'
+import type { ObjectData, BasicTypes, Data } from '../types/objectData.js'
+
+type BuildValueFunctions = Record<
+  BasicTypes,
+  (valueSchema: Data, value: unknown) => string | number | boolean | undefined
+>
+
+const BUILDS: BuildValueFunctions = {
+  string: toString,
+  number: toNumber,
+  integer: toInteger,
+  boolean: toBool,
+  array: toArray,
+  date: toDate
+}
+
+export function buildDataToApi(
+  config: Config,
+  data: Record<string, unknown>,
+  schema: ObjectData,
+  setDefault: boolean = true
+): Row {
+  const row: Row = {}
+
+  for (const [key, value] of Object.entries(schema)) {
+    const itemKey = 'key' in value && value.key ? value.key : key
+    const fieldValue = data[key]
+    const hasValue = fieldValue !== undefined
+    const hasDefault = 'default' in value && value.default !== undefined
+
+    if (!hasValue && !(setDefault && hasDefault)) {
+      continue
+    }
+
+    if (value.type === 'object') {
+      const subData = buildDataToApi(
+        config,
+        fieldValue as Record<string, unknown>,
+        value.properties as ObjectData,
+        setDefault
+      )
+
+      if (Object.keys(subData).length > 0) {
+        Object.assign(row, subData)
+      }
+    } else {
+      const buildFn = BUILDS[value.type]
+      if (buildFn) {
+        const builtValue = buildFn(value, fieldValue)
+        if (builtValue !== undefined) {
+          row[itemKey] = builtValue
+        }
+      }
+    }
+  }
+
+  return row
+}

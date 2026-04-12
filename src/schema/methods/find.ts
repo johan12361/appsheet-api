@@ -1,5 +1,5 @@
 import { makeRequest } from '../../request/request.js'
-import { buildData } from '../buildData.js'
+import { buildDataToApp } from '../buildDataToApp.js'
 
 import type { ObjectData } from '../../types/objectData.js'
 import type { Credentials, ClientConfig, Config } from '../../types/client.js'
@@ -15,7 +15,7 @@ export async function find<T>(
   rows: Row | Row[] = []
 ): Promise<T[]> {
   // make request
-  const response = await makeRequest(credentials, clientConfig, config, schemaId, 'Find', properties, rows)
+  const response = await makeRequest(credentials, clientConfig, config, schemaId, 'Find', rows, properties)
 
   // return raw data if config.returnRawData is true
   if (config.returnRawData) {
@@ -23,7 +23,7 @@ export async function find<T>(
   }
 
   // build data
-  const result: T[] = response.map((item) => buildData<T>(config, item, dataSchema))
+  const result: T[] = response.map((item) => buildDataToApp<T>(config, item, dataSchema))
 
   return result
 }
