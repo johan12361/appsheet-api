@@ -1,9 +1,9 @@
-async function catchError<T>(Promise: Promise<T>): Promise<[Error, null] | [null, T]> {
+async function catchError<T>(promise: Promise<T>): Promise<[Error, null] | [null, T]> {
   try {
-    const data = await Promise
+    const data = await promise
     return [null, data]
   } catch (error) {
-    return [error, null] as [Error, null]
+    return [error as Error, null]
   }
 }
 

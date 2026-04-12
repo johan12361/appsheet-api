@@ -1,6 +1,6 @@
 import { makeRequest } from '../../request/request.js'
-import { buildData } from '../buildData.js'
-import { revertData } from '../revertData.js'
+import { buildDataToApp } from '../buildDataToApp.js'
+import { buildDataToApi } from '../buildDataToApi.js'
 
 import type { ObjectData } from '../../types/objectData.js'
 import type { Credentials, ClientConfig, Config } from '../../types/client.js'
@@ -19,10 +19,10 @@ export async function create<T>(
   if (config.sendRawData) {
     row = data as Row
   } else {
-    row = revertData(config, data as Record<string, unknown>, dataSchema)
+    row = buildDataToApi(config, data as Record<string, unknown>, dataSchema)
   }
 
-  const response = await makeRequest(credentials, clientConfig, config, schemaId, 'Add', properties, row)
+  const response = await makeRequest(credentials, clientConfig, config, schemaId, 'Add', row, properties)
 
   const singleItem = response[0]
 
@@ -30,6 +30,6 @@ export async function create<T>(
     return singleItem as unknown as T
   }
 
-  const result: T = buildData<T>(config, singleItem, dataSchema)
+  const result: T = buildDataToApp<T>(config, singleItem, dataSchema)
   return result
 }

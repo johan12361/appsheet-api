@@ -1,6 +1,6 @@
 import { makeRequest } from '../../request/request.js'
-import { buildData } from '../buildData.js'
-import { revertData } from '../revertData.js'
+import { buildDataToApp } from '../buildDataToApp.js'
+import { buildDataToApi } from '../buildDataToApi.js'
 
 import type { ObjectData } from '../../types/objectData.js'
 import type { Credentials, ClientConfig, Config } from '../../types/client.js'
@@ -19,15 +19,15 @@ export async function createMany<T>(
   if (config.sendRawData) {
     rows = data as Row[]
   } else {
-    rows = data.map((item) => revertData(config, item as Record<string, unknown>, dataSchema))
+    rows = data.map((item) => buildDataToApi(config, item as Record<string, unknown>, dataSchema))
   }
 
-  const response = await makeRequest(credentials, clientConfig, config, schemaId, 'Add', properties, rows)
+  const response = await makeRequest(credentials, clientConfig, config, schemaId, 'Add', rows, properties)
 
   if (config.returnRawData) {
     return response as unknown as T[]
   }
 
-  const result: T[] = response.map((item) => buildData<T>(config, item, dataSchema))
+  const result: T[] = response.map((item) => buildDataToApp<T>(config, item, dataSchema))
   return result
 }

@@ -1,5 +1,6 @@
 import { makeRequest } from '../../request/request.js'
-import { buildData } from '../buildData.js'
+import { buildDataToApp } from '../buildDataToApp.js'
+
 import type { ObjectData } from '../../types/objectData.js'
 import type { Credentials, ClientConfig, Config } from '../../types/client.js'
 import type { Row } from '../../types/request.js'
@@ -13,13 +14,13 @@ export async function findById<T>(
   id: string
 ): Promise<T | undefined> {
   // key de id en el dataSchema
-  const idKey = Object.keys(dataSchema).find((key) => dataSchema[key].primary === true)
+  const idKey = Object.keys(dataSchema).find((key) => 'primary' in dataSchema[key] && dataSchema[key].primary === true)
   if (!idKey) {
     throw new Error('No ID key defined in data schema.')
   }
 
   // construir row para la consulta
-  const key = dataSchema[idKey].key || idKey
+  const key = 'key' in dataSchema[idKey] && dataSchema[idKey].key ? dataSchema[idKey].key : idKey
   const row: Row = { [key]: id }
 
   // make request
@@ -39,6 +40,6 @@ export async function findById<T>(
   }
 
   // build data
-  const result: T = buildData<T>(config, singleItem, dataSchema)
+  const result: T = buildDataToApp<T>(config, singleItem, dataSchema)
   return result
 }

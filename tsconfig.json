@@ -19,6 +19,6 @@
 
     "outDir": "dist"
   },
-  "include": ["src", "*.ts"],
-  "exclude": ["node_modules", "dist", "playground"]
+  "include": ["src", "tests", "*.ts"],
+  "exclude": ["node_modules", "dist"]
 }

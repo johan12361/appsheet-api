@@ -1,4 +1,4 @@
-export type Row = Record<string, string>
+export type Row = Record<string, string | number | boolean>
 
 export interface Properties {
   Selector?: string
