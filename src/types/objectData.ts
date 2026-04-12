@@ -53,9 +53,11 @@ export interface ArrayData {
 
 export interface ObjectDataType {
   type: 'object'
-  properties: { [key: string]: Omit<Data, 'primary'> }
+  properties: { [key: string]: DistributiveOmit<Data, 'primary'> }
   nullable?: boolean
 }
+
+export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
 export type Data = StringData | NumberData | IntegerData | BooleanData | ArrayData | DateData | ObjectDataType
 
