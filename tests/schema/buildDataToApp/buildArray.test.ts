@@ -26,14 +26,14 @@ describe('buildDataToApp/buildArray', () => {
     expect(ToArray('1 , abc , 3', config, schema)).toEqual([1, 3])
   })
 
-  it('returns undefined for empty string', () => {
+  it('returns empty array for empty string', () => {
     const schema: ArrayData = { type: 'array', itemType: 'string' }
-    expect(ToArray('', config, schema)).toBeUndefined()
+    expect(ToArray('', config, schema)).toEqual([])
   })
 
-  it('returns undefined for undefined', () => {
+  it('returns empty array for undefined', () => {
     const schema: ArrayData = { type: 'array', itemType: 'string' }
-    expect(ToArray(undefined, config, schema)).toBeUndefined()
+    expect(ToArray(undefined, config, schema)).toEqual([])
   })
 
   it('filters items that return undefined when valueSchema.type is not array', () => {

@@ -13,9 +13,13 @@ const HANDLED = {
   date: toDate
 }
 
-export function ToArray(value: string | undefined, config: Config, valueSchema: Data): unknown[] | undefined {
+export function ToArray(
+  value: string | undefined,
+  config: Config,
+  valueSchema: Data
+): (string | number | boolean | Date)[] {
   if (value === undefined || value === null || value === '') {
-    return undefined
+    return []
   }
 
   const items = value
