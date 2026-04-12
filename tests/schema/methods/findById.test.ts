@@ -58,7 +58,7 @@ describe('methods/findById', () => {
 
     await findById<User>(credentials, clientConfig, 'Users', config, schema, '1')
 
-    expect(mockMakeRequest).toHaveBeenCalledWith(credentials, clientConfig, config, 'Users', 'Find', {}, { id: '1' })
+    expect(mockMakeRequest).toHaveBeenCalledWith(credentials, clientConfig, config, 'Users', 'Find', { id: '1' })
   })
 
   it('returns raw data when returnRawData is true', async () => {
@@ -79,14 +79,6 @@ describe('methods/findById', () => {
 
     await findById(credentials, clientConfig, 'Users', config, schemaWithKey as any, '42')
 
-    expect(mockMakeRequest).toHaveBeenCalledWith(
-      credentials,
-      clientConfig,
-      config,
-      'Users',
-      'Find',
-      {},
-      { 'Row ID': '42' }
-    )
+    expect(mockMakeRequest).toHaveBeenCalledWith(credentials, clientConfig, config, 'Users', 'Find', { 'Row ID': '42' })
   })
 })
