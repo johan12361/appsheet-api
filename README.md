@@ -2,10 +2,40 @@
 
 A TypeScript client for the AppSheet API that makes it easy to interact with your AppSheet applications through a typed and user-friendly SDK.
 
+## Table of Contents
+
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Usage](#usage)
+  - [Find by ID](#find-by-id)
+  - [Find multiple records](#find-multiple-records)
+  - [Create a new record](#create-a-new-record)
+  - [Create multiple records](#create-multiple-records)
+  - [Update a record](#update-a-record)
+  - [Update multiple records](#update-multiple-records)
+  - [Delete a record](#delete-a-record)
+  - [Delete multiple records](#delete-multiple-records)
+- [Advanced Configuration](#advanced-configuration)
+  - [Client Configuration](#client-configuration)
+  - [Schema Definition](#schema-definition)
+  - [Dynamic Default Values](#dynamic-default-values)
+  - [Custom Column Names with `key`](#custom-column-names-with-key)
+  - [Working with Dates](#working-with-dates)
+  - [Working with Arrays](#working-with-arrays)
+  - [Working with Nested Objects](#working-with-nested-objects)
+- [Additional Properties](#additional-properties)
+- [TypeScript Types](#typescript-types)
+- [Features](#features)
+- [License](#license)
+- [Report Issues](#report-issues)
+- [Resources](#resources)
+
 ## Installation
 
 ```bash
 npm install appsheet-api
+# or
+bun add appsheet-api
 # or
 pnpm add appsheet-api
 # or
@@ -154,12 +184,7 @@ const newUsers = await users.createMany([
 console.log('Users created:', newUsers)
 ```
 
-**Benefits of `createMany`:**
-
-- More efficient than multiple individual calls
-- Sends all records in a single API request
-- Reduces calls to the data provider
-- If the primary key has an initial value (like `UNIQUEID()` or `RANDBETWEEN()`), you can omit the primary key field
+**Note:** If the primary key has an initial value (like `UNIQUEID()` or `RANDBETWEEN()`), you can omit the primary key field
 
 ### Update a record
 
@@ -187,13 +212,6 @@ const updatedUsers = await users.updateMany([
 console.log('Users updated:', updatedUsers)
 ```
 
-**Benefits of `updateMany`:**
-
-- More efficient than multiple individual calls
-- Sends all records in a single API request
-- Each object must include its primary key
-- Only the specified fields in each object are updated
-
 ### Delete a record
 
 ```typescript
@@ -213,14 +231,6 @@ console.log('User deleted:', deletedUser)
 const deletedUsers = await users.deleteMany([{ id: '123' }, { id: '456' }, { id: '789' }])
 console.log('Users deleted:', deletedUsers)
 ```
-
-**Benefits of `deleteMany`:**
-
-- More efficient than multiple individual calls
-- Sends all records in a single API request
-- Reduces calls to the data provider
-- Each object should include only its primary key
-- Automations are invoked separately for each deleted row
 
 ## Advanced Configuration
 
@@ -297,8 +307,11 @@ Each field in the schema (`Data`) can have the following properties:
 - **`primary`** (optional, boolean): Marks the field as primary key. Default: `false`
 - **`default`** (optional, unknown | function): Default value if the field is not provided. Can be a static value or a function that returns a value
 - **`key`** (optional, string): Custom key for the field in AppSheet (if different from property name)
-- **`itemType`** (optional, for arrays): Type of array elements. Values: `'string'`, `'number'`, `'integer'`, `'datetime'`
-- **`properties`** (optional, for objects): Definition of nested object properties
+- **`nullable`** (optional, boolean): If `true`, when the field value is empty, the list is empty, or the format is incompatible, it will be set to `null` instead of `undefined`. Default: `false`
+- **`itemType`** (required, for arrays): Type of array elements. Values: `'string'`, `'number'`, `'integer'`, `'date'`
+- **`properties`** (required, for objects): Definition of nested object properties
+
+> **Note:** `primary` and `key` are not available on `object` type fields. `default` is not available on `object` type fields either — defaults must be defined on each individual property inside `properties`.
 
 ### Dynamic Default Values
 
@@ -351,6 +364,7 @@ const schema: ObjectData = {
 const user = await users.create({
   name: 'John Doe'
   // id, createdAt, randomScore, and code will be generated automatically
+  // For unspecified fields, AppSheet app rules and validations will apply
 })
 ```
 
@@ -359,7 +373,7 @@ const user = await users.create({
 - Functions are called each time a default value is needed
 - Functions must be synchronous (no async/await)
 - The function's return value must match the field's type
-- Works with all data types: string, number, integer, boolean, date, array
+- Works with data types: string, number, integer, boolean, date, array
 
 #### Complete Schema Example
 
@@ -418,48 +432,6 @@ const productSchema: ObjectData = {
 }
 ```
 
-### Working with Dates
-
-Dates are handled automatically with timezone support. The client performs bidirectional conversions:
-
-**Sending to AppSheet (JS → AppSheet):**
-
-- Converts JavaScript `Date` objects to `YYYY-MM-DD HH:mm:ss` format
-- If you send a string, it's passed as-is to AppSheet
-
-**Reading from AppSheet (AppSheet → JS):**
-
-- Reads dates in `MM/DD/YYYY HH:mm:ss` format from AppSheet
-- Automatically converts to JavaScript `Date` objects
-
-```typescript
-// Create with Date object (automatically converts to YYYY-MM-DD HH:mm:ss)
-const order = await orders.create({
-  orderId: '001',
-  orderDate: new Date(), // Example: 2025-12-08 14:30:45
-  deliveryDate: new Date('2025-12-25')
-})
-
-// When reading, AppSheet returns MM/DD/YYYY and the client converts it to Date
-const fetchedOrder = await orders.findById('001')
-console.log(fetchedOrder.orderDate) // Date object
-```
-
-**Supported formats:**
-
-When **sending** to AppSheet:
-
-- `Date` object → converts to `YYYY-MM-DD HH:mm:ss`
-- String → sent without modification
-
-When **reading** from AppSheet:
-
-- `MM/DD/YYYY HH:mm:ss` → converts to `Date` object
-- `MM/DD/YYYY HH:mm` → converts to `Date` object
-- `MM/DD/YYYY` → converts to `Date` object
-
-**Note about timezones:** Conversion respects the timezone configured in `SystemContext.config.timezone`.
-
 ### Custom Column Names with `key`
 
 The `key` property allows you to map JavaScript property names to different column names in AppSheet. This is useful when:
@@ -517,17 +489,87 @@ const orderSchema: ObjectData = {
 }
 ```
 
+### Working with Dates
+
+Dates are handled automatically with timezone support. The client performs bidirectional conversions:
+
+**Sending to AppSheet (JS → AppSheet):**
+
+- Converts JavaScript `Date` objects to `YYYY-MM-DD HH:mm:ss` format
+- If you send a string, it's passed as-is to AppSheet
+
+**Reading from AppSheet (AppSheet → JS):**
+
+- Reads dates in `MM/DD/YYYY HH:mm:ss` format from AppSheet
+- Automatically converts to JavaScript `Date` objects
+
+```typescript
+// Create with Date object (automatically converts to YYYY-MM-DD HH:mm:ss)
+const order = await orders.create({
+  orderId: '001',
+  orderDate: new Date(), // Example: 2025-12-08 14:30:45
+  deliveryDate: new Date('2025-12-25')
+})
+
+// When reading, AppSheet returns MM/DD/YYYY and the client converts it to Date
+const fetchedOrder = await orders.findById('001')
+console.log(fetchedOrder.orderDate) // Date object
+```
+
+**Supported formats:**
+
+When **sending** to AppSheet:
+
+- `Date` object → converts to `YYYY-MM-DD HH:mm:ss`
+- String → sent without modification
+
+When **reading** from AppSheet:
+
+- `MM/DD/YYYY HH:mm:ss` → converts to `Date` object
+- `MM/DD/YYYY HH:mm` → converts to `Date` object
+- `MM/DD/YYYY` → converts to `Date` object (time set to `00:00:00` in the configured timezone)
+- ISO 8601 (e.g. `2025-12-08T14:30:00`) → converts to `Date` object as fallback if none of the above formats match
+
+**Note about timezones:** Conversion respects the timezone configured in `SystemContext.config.timezone`.
+
 ### Working with Arrays
 
-Arrays can contain elements of type `string`, `number`, `integer`, or `datetime`. The separator used is comma with spaces (`,`):
+Arrays can contain elements of type `string`, `number`, `integer`, or `date`. The items are joined with `,` (space-comma-space) when sent to AppSheet and split by the same separator when reading.
+
+#### Schema definition
+
+```typescript
+const schema: ObjectData = {
+  tags: {
+    type: 'array',
+    itemType: 'string'
+  },
+  ratings: {
+    type: 'array',
+    itemType: 'number'
+  },
+  scores: {
+    type: 'array',
+    itemType: 'integer'
+  },
+  dates: {
+    type: 'array',
+    itemType: 'date'
+  }
+}
+```
+
+#### Usage
 
 ```typescript
 const product = await products.create({
   name: 'Laptop',
-  tags: ['electronics', 'computers', 'gaming'], // Array of strings
-  ratings: [4.5, 4.8, 5.0] // Array of numbers
+  tags: ['electronics', 'computers', 'gaming'], // Sent as: "electronics , computers , gaming"
+  ratings: [4.5, 4.8, 5.0] // Sent as: "4.5 , 4.8 , 5"
 })
 ```
+
+When **reading** from AppSheet, each element is automatically converted to its corresponding type based on `itemType`. If an element cannot be converted, it is omitted from the result array. If all elements fail conversion and `nullable: true` is set, the field will be `null`.
 
 ### Working with Nested Objects
 
@@ -612,7 +654,28 @@ const newUser = await users.create(
 The package includes complete type definitions:
 
 ```typescript
-import type { AppsheetClient, Credentials, SystemContext, ObjectData, Data, Types } from 'appsheet-api'
+// Main classes
+import { AppsheetClient, Schema } from 'appsheet-api'
+
+// Client types
+import type { Credentials, SystemContext, ClientConfig, Config } from 'appsheet-api'
+
+// Schema / data types
+import type {
+  ObjectData,
+  Data,
+  StringData,
+  NumberData,
+  IntegerData,
+  BooleanData,
+  DateData,
+  ArrayData,
+  ObjectDataType,
+  BasicTypes
+} from 'appsheet-api'
+
+// Request types
+import type { Row, Properties, AppsheetData } from 'appsheet-api'
 ```
 
 ## Features
