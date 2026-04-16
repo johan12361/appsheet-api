@@ -33,18 +33,18 @@ export function buildDataToApi(
 
   for (const [key, value] of Object.entries(schema)) {
     const itemKey = 'key' in value && value.key ? value.key : key
-    const fieldValue = data[key]
-    const hasValue = fieldValue !== undefined
+    const content = data[key]
+    const noValue = content === undefined
     const hasDefault = 'default' in value && value.default !== undefined
 
-    if (!hasValue && !(setDefault && hasDefault)) {
+    if (noValue && !(setDefault && hasDefault)) {
       continue
     }
 
     if (value.type === 'object') {
       const subData = buildDataToApi(
         config,
-        fieldValue as Record<string, unknown>,
+        content as Record<string, unknown>,
         value.properties as ObjectData,
         setDefault
       )
@@ -53,9 +53,14 @@ export function buildDataToApi(
         Object.assign(row, subData)
       }
     } else {
+      if (content === null && value.nullable) {
+        row[itemKey] = ''
+        continue
+      }
+
       const buildFn = BUILDS[value.type]
       if (buildFn) {
-        const builtValue = buildFn(value, fieldValue)
+        const builtValue = buildFn(value, content)
         if (builtValue !== undefined) {
           row[itemKey] = builtValue
         }
