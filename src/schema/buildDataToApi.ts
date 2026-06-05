@@ -4,6 +4,7 @@ import { toInteger } from './buildDataToApi/toInteger.js'
 import { toNumber } from './buildDataToApi/toNumber.js'
 import { toDate } from './buildDataToApi/toDate.js'
 import { toArray } from './buildDataToApi/toArray.js'
+import { toJson } from './buildDataToApi/toJson.js'
 
 import type { Row } from '../types/request.js'
 import type { Config } from '../types/client.js'
@@ -20,7 +21,8 @@ const BUILDS: BuildValueFunctions = {
   integer: toInteger,
   boolean: toBool,
   array: toArray,
-  date: toDate
+  date: toDate,
+  json: toJson
 }
 
 export function buildDataToApi(
@@ -42,12 +44,7 @@ export function buildDataToApi(
     }
 
     if (value.type === 'object') {
-      const subData = buildDataToApi(
-        config,
-        content as Record<string, unknown>,
-        value.properties as ObjectData,
-        setDefault
-      )
+      const subData = buildDataToApi(config, content as Record<string, unknown>, value.properties, setDefault)
 
       if (Object.keys(subData).length > 0) {
         Object.assign(row, subData)

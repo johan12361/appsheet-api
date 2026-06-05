@@ -12,7 +12,8 @@ const schema: ObjectData = {
   score: { type: 'number' },
   active: { type: 'boolean' },
   createdAt: { type: 'date' },
-  tags: { type: 'array', itemType: 'string' }
+  tags: { type: 'array', itemType: 'string' },
+  metadata: { type: 'json' }
 }
 
 describe('buildDataToApi', () => {
@@ -27,7 +28,8 @@ describe('buildDataToApi', () => {
         score: 9.5,
         active: true,
         createdAt: date,
-        tags: ['a', 'b']
+        tags: ['a', 'b'],
+        metadata: { theme: 'dark', fontSize: 14 }
       },
       schema
     )
@@ -39,7 +41,8 @@ describe('buildDataToApi', () => {
       score: 9.5,
       active: true,
       createdAt: '2025-12-08 00:00:00',
-      tags: 'a , b'
+      tags: 'a , b',
+      metadata: JSON.stringify({ theme: 'dark', fontSize: 14 }, null, 2)
     })
   })
 

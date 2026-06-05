@@ -22,6 +22,7 @@ A TypeScript client for the AppSheet API that makes it easy to interact with you
   - [Custom Column Names with `key`](#custom-column-names-with-key)
   - [Working with Dates](#working-with-dates)
   - [Working with Arrays](#working-with-arrays)
+  - [Working with JSON](#working-with-json)
   - [Working with Nested Objects](#working-with-nested-objects)
 - [Additional Properties](#additional-properties)
 - [TypeScript Types](#typescript-types)
@@ -297,13 +298,14 @@ const client = new AppsheetClient(
 - `boolean` - True/False
 - `date` - Dates and times
 - `array` - Lists of values
+- `json` - Arbitrary JSON values
 - `object` - Nested objects
 
 #### Schema Properties
 
 Each field in the schema (`Data`) can have the following properties:
 
-- **`type`** (required): Field data type. Values: `'string'`, `'number'`, `'integer'`, `'boolean'`, `'date'`, `'array'`, `'object'`
+- **`type`** (required): Field data type. Values: `'string'`, `'number'`, `'integer'`, `'boolean'`, `'date'`, `'array'`, `'json'`, `'object'`
 - **`primary`** (optional, boolean): Marks the field as primary key. Default: `false`
 - **`default`** (optional, unknown | function): Default value if the field is not provided. Can be a static value or a function that returns a value
 - **`key`** (optional, string): Custom key for the field in AppSheet (if different from property name)
@@ -373,7 +375,7 @@ const user = await users.create({
 - Functions are called each time a default value is needed
 - Functions must be synchronous (no async/await)
 - The function's return value must match the field's type
-- Works with data types: string, number, integer, boolean, date, array
+- Works with data types: string, number, integer, boolean, date, array, json
 
 #### Complete Schema Example
 
@@ -571,6 +573,73 @@ const product = await products.create({
 
 When **reading** from AppSheet, each element is automatically converted to its corresponding type based on `itemType`. If an element cannot be converted, it is omitted from the result array. If all elements fail conversion and `nullable: true` is set, the field will be `null`.
 
+### Working with JSON
+
+The `json` type allows you to store arbitrary JSON values (objects, arrays, strings, numbers, booleans, or `null`) in a single AppSheet column. Unlike `object`, `json` does not require you to define a fixed schema — it accepts any valid JSON structure.
+
+#### Schema definition
+
+```typescript
+const schema: ObjectData = {
+  id: { type: 'string', primary: true },
+  settings: {
+    type: 'json'
+  },
+  metadata: {
+    type: 'json',
+    nullable: true
+  },
+  config: {
+    type: 'json',
+    default: { theme: 'dark', notifications: true } // Static default
+  },
+  tags: {
+    type: 'json',
+    default: () => ({ createdAt: Date.now(), version: 1 }) // Dynamic default
+  }
+}
+```
+
+#### Usage
+
+```typescript
+// Create with any JSON-compatible value
+const record = await items.create({
+  id: 'ITEM-001',
+  settings: { theme: 'dark', fontSize: 14, layout: [1, 2, 3] },
+  metadata: { author: 'John', tags: ['important', 'urgent'] },
+  config: { debug: false }
+})
+
+// Update with a different JSON structure
+const updated = await items.update({
+  id: 'ITEM-001',
+  settings: [1, 2, 3] // Can change from object to array
+})
+
+// Reading returns the parsed JSON value
+const item = await items.findById('ITEM-001')
+console.log(item.settings) // { theme: 'dark', fontSize: 14, layout: [1, 2, 3] }
+```
+
+**How it works:**
+
+- **Sending to AppSheet:** The value is serialized to a JSON string via `JSON.stringify()` before being sent
+- **Reading from AppSheet:** The JSON string is parsed back via `JSON.parse()` into its original JavaScript value
+- If the value is `undefined` or empty, the field is returned as `undefined` (or `null` if `nullable: true`)
+
+**Differences between `json` and `object`:**
+
+| Feature                | `json`        | `object`              |
+| ---------------------- | ------------- | --------------------- |
+| Schema required        | No            | Yes (`properties`)    |
+| Accepts any structure  | Yes           | No (fixed structure)  |
+| Nested type conversion | No (raw JSON) | Yes (per-field types) |
+| `primary` support      | No            | No                    |
+| Stored format          | JSON string   | Flattened columns     |
+
+> **Note:** `primary` is not available on `json` type fields. Use `json` when you need flexible, unstructured data; use `object` when you need strict, typed nested fields.
+
 ### Working with Nested Objects
 
 Nested objects allow you to group related data. You must define the structure using the `properties` property in the schema:
@@ -670,6 +739,7 @@ import type {
   BooleanData,
   DateData,
   ArrayData,
+  JsonData,
   ObjectDataType,
   BasicTypes
 } from 'appsheet-api'

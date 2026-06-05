@@ -12,7 +12,8 @@ const schema: ObjectData = {
   score: { type: 'number' },
   active: { type: 'boolean' },
   createdAt: { type: 'date' },
-  tags: { type: 'array', itemType: 'string' }
+  tags: { type: 'array', itemType: 'string' },
+  metadata: { type: 'json' }
 }
 
 describe('buildDataToApp', () => {
@@ -26,7 +27,8 @@ describe('buildDataToApp', () => {
         score: '9.5',
         active: 'true',
         createdAt: '12/08/2025 14:30:00',
-        tags: 'a , b , c'
+        tags: 'a , b , c',
+        metadata: '{"theme":"dark","fontSize":14}'
       },
       schema
     )
@@ -38,6 +40,7 @@ describe('buildDataToApp', () => {
     expect(result.active).toBe(true)
     expect(result.createdAt).toBeInstanceOf(Date)
     expect(result.tags).toEqual(['a', 'b', 'c'])
+    expect(result.metadata).toEqual({ theme: 'dark', fontSize: 14 })
   })
 
   it('omits fields not present in the AppSheet response', () => {

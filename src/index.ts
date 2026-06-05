@@ -14,5 +14,6 @@ export type {
   DateData,
   ArrayData,
   ObjectDataType,
+  JsonData,
   BasicTypes
 } from './types/objectData.js'

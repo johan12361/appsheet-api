@@ -4,6 +4,7 @@ import { toNumber } from './buildDataToApp/toNumber.js'
 import { toInteger } from './buildDataToApp/toInteger.js'
 import { ToArray } from './buildDataToApp/buildArray.js'
 import { toDate } from './buildDataToApp/toDate.js'
+import { toJson } from './buildDataToApp/toJson.js'
 
 import type { Config } from '../types/client.js'
 import type { ObjectData, Data, BasicTypes } from '../types/objectData.js'
@@ -24,7 +25,8 @@ const BUILDS: BuildValueFunctions = {
   integer: toInteger,
   boolean: toBool,
   date: toDate,
-  array: ToArray
+  array: ToArray,
+  json: toJson
 }
 
 export function buildDataToApp<T>(config: Config, item: AppsheetData, schema: ObjectData): T {
@@ -34,7 +36,7 @@ export function buildDataToApp<T>(config: Config, item: AppsheetData, schema: Ob
     const itemKey = 'key' in valueSchema && valueSchema.key ? valueSchema.key : key
 
     if (valueSchema.type === 'object') {
-      const subData = buildDataToApp<T>(config, item, valueSchema.properties as ObjectData)
+      const subData = buildDataToApp<T>(config, item, valueSchema.properties)
       data[key as keyof T] = subData as T[keyof T]
     } else {
       const itemValue = item[itemKey]

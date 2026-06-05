@@ -38,6 +38,17 @@ export interface DateData {
   default?: Date | (() => Date)
 }
 
+type JSONArray = Array<JSONValue>
+type JSONObject = { [key: string]: JSONValue }
+type JSONValue = string | number | boolean | null | JSONObject | JSONArray
+
+export interface JsonData {
+  type: 'json'
+  key?: string
+  nullable?: boolean
+  default?: JSONValue | (() => JSONValue)
+}
+
 export interface ArrayData {
   type: 'array'
   key?: string
@@ -59,9 +70,17 @@ export interface ObjectDataType {
 
 export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
-export type Data = StringData | NumberData | IntegerData | BooleanData | ArrayData | DateData | ObjectDataType
+export type Data =
+  | StringData
+  | NumberData
+  | IntegerData
+  | BooleanData
+  | ArrayData
+  | DateData
+  | ObjectDataType
+  | JsonData
 
-export type BasicTypes = 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'date'
+export type BasicTypes = 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'date' | 'json'
 
 export interface ObjectData {
   [key: string]: Data
