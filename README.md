@@ -51,28 +51,28 @@ import type { ObjectData } from 'appsheet-api'
 
 // Initialize the client
 const client = new AppsheetClient({
-  appId: 'your-app-id',
-  apiKey: 'your-access-key'
+	appId: 'your-app-id',
+	apiKey: 'your-access-key'
 })
 
 // Define your table schema
 const userSchema: ObjectData = {
-  id: {
-    type: 'string',
-    primary: true
-  },
-  name: {
-    type: 'string'
-  },
-  email: {
-    type: 'string'
-  },
-  age: {
-    type: 'number'
-  },
-  isActive: {
-    type: 'boolean'
-  }
+	id: {
+		type: 'string',
+		primary: true
+	},
+	name: {
+		type: 'string'
+	},
+	email: {
+		type: 'string'
+	},
+	age: {
+		type: 'number'
+	},
+	isActive: {
+		type: 'boolean'
+	}
 }
 
 // Create a schema instance
@@ -107,22 +107,22 @@ Use the `Selector` property to filter records with AppSheet expressions. **This 
 ```typescript
 // Filter users older than 21
 const adults = await users.find({
-  Selector: 'Filter(Users, [age] >= 21)'
+	Selector: 'Filter(Users, [age] >= 21)'
 })
 
 // Filter by multiple conditions
 const activeAdults = await users.find({
-  Selector: 'Filter(Users, And([age] >= 21, [isActive] = true))'
+	Selector: 'Filter(Users, And([age] >= 21, [isActive] = true))'
 })
 
 // Combine filters and sorting
 const topUsers = await users.find({
-  Selector: 'Top(OrderBy(Filter(Users, [isActive] = true), [name], true), 10)'
+	Selector: 'Top(OrderBy(Filter(Users, [isActive] = true), [name], true), 10)'
 })
 
 // Using SELECT to get specific keys
 const selected = await users.find({
-  Selector: 'Select(Users[id], And([age] >= 21, [isActive] = true), true)'
+	Selector: 'Select(Users[id], And([age] >= 21, [isActive] = true), true)'
 })
 ```
 
@@ -150,10 +150,10 @@ const specificUsers = await users.find({}, [{ id: '123' }, { id: '456' }, { id: 
 
 ```typescript
 const newUser = await users.create({
-  name: 'John Doe',
-  email: 'john@example.com',
-  age: 30,
-  isActive: true
+	name: 'John Doe',
+	email: 'john@example.com',
+	age: 30,
+	isActive: true
 })
 console.log('User created:', newUser)
 ```
@@ -163,24 +163,24 @@ console.log('User created:', newUser)
 ```typescript
 // Create multiple records in a single call (more efficient)
 const newUsers = await users.createMany([
-  {
-    name: 'John Doe',
-    email: 'john@example.com',
-    age: 30,
-    isActive: true
-  },
-  {
-    name: 'Jane Smith',
-    email: 'jane@example.com',
-    age: 25,
-    isActive: true
-  },
-  {
-    name: 'Bob Johnson',
-    email: 'bob@example.com',
-    age: 35,
-    isActive: false
-  }
+	{
+		name: 'John Doe',
+		email: 'john@example.com',
+		age: 30,
+		isActive: true
+	},
+	{
+		name: 'Jane Smith',
+		email: 'jane@example.com',
+		age: 25,
+		isActive: true
+	},
+	{
+		name: 'Bob Johnson',
+		email: 'bob@example.com',
+		age: 35,
+		isActive: false
+	}
 ])
 console.log('Users created:', newUsers)
 ```
@@ -192,9 +192,9 @@ console.log('Users created:', newUsers)
 ```typescript
 // The object must include the primary key of the record to update
 const updatedUser = await users.update({
-  id: '123', // Primary key required
-  name: 'John Doe Updated',
-  age: 31
+	id: '123', // Primary key required
+	name: 'John Doe Updated',
+	age: 31
 })
 console.log('User updated:', updatedUser)
 ```
@@ -206,9 +206,9 @@ console.log('User updated:', updatedUser)
 ```typescript
 // Update multiple records in a single call (more efficient)
 const updatedUsers = await users.updateMany([
-  { id: '123', isActive: false },
-  { id: '456', age: 25 },
-  { id: '789', name: 'Jane Smith', email: 'jane@example.com' }
+	{ id: '123', isActive: false },
+	{ id: '456', age: 25 },
+	{ id: '789', name: 'Jane Smith', email: 'jane@example.com' }
 ])
 console.log('Users updated:', updatedUsers)
 ```
@@ -218,7 +218,7 @@ console.log('Users updated:', updatedUsers)
 ```typescript
 // The object must include the primary key of the record to delete
 const deletedUser = await users.delete({
-  id: '123' // Primary key required
+	id: '123' // Primary key required
 })
 console.log('User deleted:', deletedUser)
 ```
@@ -241,28 +241,28 @@ You can customize the client's behavior using the `SystemContext` object:
 
 ```typescript
 const client = new AppsheetClient(
-  {
-    appId: 'your-app-id',
-    apiKey: 'your-access-key'
-  },
-  {
-    config: {
-      timezone: 'America/New_York', // Timezone for dates
-      returnRawData: false, // Return unprocessed data
-      sendRawData: false, // Send unprocessed data
-      maxRetriesOnRateLimit: 3, // Maximum retry attempts on rate limit errors
-      retryDelay: 1000 // Base delay in ms between retries (uses exponential backoff)
-    },
-    client: {
-      url: 'https://www.appsheet.com', // AppSheet API base URL
-      locale: 'en-US', // Regional settings
-      timezone: 'America/New_York', // Client timezone
-      userSettings: {
-        option1: 'option1',
-        option2: 'option2'
-      }
-    }
-  }
+	{
+		appId: 'your-app-id',
+		apiKey: 'your-access-key'
+	},
+	{
+		config: {
+			timezone: 'America/New_York', // Timezone for dates
+			returnRawData: false, // Return unprocessed data
+			sendRawData: false, // Send unprocessed data
+			maxRetriesOnRateLimit: 3, // Maximum retry attempts on rate limit errors
+			retryDelay: 1000 // Base delay in ms between retries (uses exponential backoff)
+		},
+		client: {
+			url: 'https://www.appsheet.com', // AppSheet API base URL
+			locale: 'en-US', // Regional settings
+			timezone: 'America/New_York', // Client timezone
+			userSettings: {
+				option1: 'option1',
+				option2: 'option2'
+			}
+		}
+	}
 )
 ```
 
@@ -328,14 +328,14 @@ You can use functions to generate dynamic default values. This is useful for:
 
 ```typescript
 const schema: ObjectData = {
-  status: {
-    type: 'string',
-    default: 'active' // Always 'active'
-  },
-  count: {
-    type: 'integer',
-    default: 0 // Always 0
-  }
+	status: {
+		type: 'string',
+		default: 'active' // Always 'active'
+	},
+	count: {
+		type: 'integer',
+		default: 0 // Always 0
+	}
 }
 ```
 
@@ -343,30 +343,30 @@ const schema: ObjectData = {
 
 ```typescript
 const schema: ObjectData = {
-  id: {
-    type: 'string',
-    primary: true,
-    default: () => `USER-${Date.now()}` // Unique ID each time
-  },
-  createdAt: {
-    type: 'date',
-    default: () => new Date() // Current date/time when created
-  },
-  randomScore: {
-    type: 'number',
-    default: () => Math.random() * 100 // Random number between 0-100
-  },
-  code: {
-    type: 'string',
-    default: () => Math.random().toString(36).substring(2, 8).toUpperCase() // Random code
-  }
+	id: {
+		type: 'string',
+		primary: true,
+		default: () => `USER-${Date.now()}` // Unique ID each time
+	},
+	createdAt: {
+		type: 'date',
+		default: () => new Date() // Current date/time when created
+	},
+	randomScore: {
+		type: 'number',
+		default: () => Math.random() * 100 // Random number between 0-100
+	},
+	code: {
+		type: 'string',
+		default: () => Math.random().toString(36).substring(2, 8).toUpperCase() // Random code
+	}
 }
 
 // When you create a record without providing these fields:
 const user = await users.create({
-  name: 'John Doe'
-  // id, createdAt, randomScore, and code will be generated automatically
-  // For unspecified fields, AppSheet app rules and validations will apply
+	name: 'John Doe'
+	// id, createdAt, randomScore, and code will be generated automatically
+	// For unspecified fields, AppSheet app rules and validations will apply
 })
 ```
 
@@ -381,56 +381,56 @@ const user = await users.create({
 
 ```typescript
 const productSchema: ObjectData = {
-  id: {
-    type: 'string',
-    primary: true,
-    default: () => `PROD-${Date.now()}` // Auto-generate unique ID
-  },
-  name: {
-    type: 'string'
-  },
-  description: {
-    type: 'string',
-    default: 'No description' // Static default value
-  },
-  price: {
-    type: 'number'
-  },
-  stock: {
-    type: 'integer',
-    default: 0
-  },
-  available: {
-    type: 'boolean',
-    default: true
-  },
-  createdAt: {
-    type: 'date',
-    default: () => new Date() // Current timestamp when created
-  },
-  tags: {
-    type: 'array',
-    itemType: 'string', // Type of array elements
-    default: []
-  },
-  metadata: {
-    type: 'object',
-    properties: {
-      weight: {
-        key: 'metadata_weight',
-        type: 'number'
-      },
-      dimensions: {
-        key: 'metadata_dimensions',
-        type: 'string'
-      },
-      manufacturer: {
-        key: 'metadata_manufacturer',
-        type: 'string',
-        default: 'Unknown'
-      }
-    }
-  }
+	id: {
+		type: 'string',
+		primary: true,
+		default: () => `PROD-${Date.now()}` // Auto-generate unique ID
+	},
+	name: {
+		type: 'string'
+	},
+	description: {
+		type: 'string',
+		default: 'No description' // Static default value
+	},
+	price: {
+		type: 'number'
+	},
+	stock: {
+		type: 'integer',
+		default: 0
+	},
+	available: {
+		type: 'boolean',
+		default: true
+	},
+	createdAt: {
+		type: 'date',
+		default: () => new Date() // Current timestamp when created
+	},
+	tags: {
+		type: 'array',
+		itemType: 'string', // Type of array elements
+		default: []
+	},
+	metadata: {
+		type: 'object',
+		properties: {
+			weight: {
+				key: 'metadata_weight',
+				type: 'number'
+			},
+			dimensions: {
+				key: 'metadata_dimensions',
+				type: 'string'
+			},
+			manufacturer: {
+				key: 'metadata_manufacturer',
+				type: 'string',
+				default: 'Unknown'
+			}
+		}
+	}
 }
 ```
 
@@ -444,29 +444,29 @@ The `key` property allows you to map JavaScript property names to different colu
 
 ```typescript
 const productSchema: ObjectData = {
-  id: {
-    type: 'string',
-    primary: true
-  },
-  productName: {
-    type: 'string',
-    key: 'Product Name' // Maps to "Product Name" column in AppSheet
-  },
-  sku: {
-    type: 'string',
-    key: 'Product_SKU' // Maps to "Product_SKU" column in AppSheet
-  },
-  price: {
-    type: 'number',
-    key: 'Unit Price' // Maps to "Unit Price" column in AppSheet
-  }
+	id: {
+		type: 'string',
+		primary: true
+	},
+	productName: {
+		type: 'string',
+		key: 'Product Name' // Maps to "Product Name" column in AppSheet
+	},
+	sku: {
+		type: 'string',
+		key: 'Product_SKU' // Maps to "Product_SKU" column in AppSheet
+	},
+	price: {
+		type: 'number',
+		key: 'Unit Price' // Maps to "Unit Price" column in AppSheet
+	}
 }
 
 // Use clean property names in your code
 const product = await products.create({
-  productName: 'Laptop', // Sent as "Product Name" to AppSheet
-  sku: 'LAP-001', // Sent as "Product_SKU" to AppSheet
-  price: 999.99 // Sent as "Unit Price" to AppSheet
+	productName: 'Laptop', // Sent as "Product Name" to AppSheet
+	sku: 'LAP-001', // Sent as "Product_SKU" to AppSheet
+	price: 999.99 // Sent as "Unit Price" to AppSheet
 })
 ```
 
@@ -474,20 +474,20 @@ const product = await products.create({
 
 ```typescript
 const orderSchema: ObjectData = {
-  id: { type: 'string', primary: true },
-  customer: {
-    type: 'object',
-    properties: {
-      fullName: {
-        type: 'string',
-        key: 'customer_full_name' // Maps to "customer_full_name" in AppSheet
-      },
-      email: {
-        type: 'string',
-        key: 'customer_email' // Maps to "customer_email" in AppSheet
-      }
-    }
-  }
+	id: { type: 'string', primary: true },
+	customer: {
+		type: 'object',
+		properties: {
+			fullName: {
+				type: 'string',
+				key: 'customer_full_name' // Maps to "customer_full_name" in AppSheet
+			},
+			email: {
+				type: 'string',
+				key: 'customer_email' // Maps to "customer_email" in AppSheet
+			}
+		}
+	}
 }
 ```
 
@@ -508,9 +508,9 @@ Dates are handled automatically with timezone support. The client performs bidir
 ```typescript
 // Create with Date object (automatically converts to YYYY-MM-DD HH:mm:ss)
 const order = await orders.create({
-  orderId: '001',
-  orderDate: new Date(), // Example: 2025-12-08 14:30:45
-  deliveryDate: new Date('2025-12-25')
+	orderId: '001',
+	orderDate: new Date(), // Example: 2025-12-08 14:30:45
+	deliveryDate: new Date('2025-12-25')
 })
 
 // When reading, AppSheet returns MM/DD/YYYY and the client converts it to Date
@@ -542,22 +542,22 @@ Arrays can contain elements of type `string`, `number`, `integer`, or `date`. Th
 
 ```typescript
 const schema: ObjectData = {
-  tags: {
-    type: 'array',
-    itemType: 'string'
-  },
-  ratings: {
-    type: 'array',
-    itemType: 'number'
-  },
-  scores: {
-    type: 'array',
-    itemType: 'integer'
-  },
-  dates: {
-    type: 'array',
-    itemType: 'date'
-  }
+	tags: {
+		type: 'array',
+		itemType: 'string'
+	},
+	ratings: {
+		type: 'array',
+		itemType: 'number'
+	},
+	scores: {
+		type: 'array',
+		itemType: 'integer'
+	},
+	dates: {
+		type: 'array',
+		itemType: 'date'
+	}
 }
 ```
 
@@ -565,9 +565,9 @@ const schema: ObjectData = {
 
 ```typescript
 const product = await products.create({
-  name: 'Laptop',
-  tags: ['electronics', 'computers', 'gaming'], // Sent as: "electronics , computers , gaming"
-  ratings: [4.5, 4.8, 5.0] // Sent as: "4.5 , 4.8 , 5"
+	name: 'Laptop',
+	tags: ['electronics', 'computers', 'gaming'], // Sent as: "electronics , computers , gaming"
+	ratings: [4.5, 4.8, 5.0] // Sent as: "4.5 , 4.8 , 5"
 })
 ```
 
@@ -581,22 +581,22 @@ The `json` type allows you to store arbitrary JSON values (objects, arrays, stri
 
 ```typescript
 const schema: ObjectData = {
-  id: { type: 'string', primary: true },
-  settings: {
-    type: 'json'
-  },
-  metadata: {
-    type: 'json',
-    nullable: true
-  },
-  config: {
-    type: 'json',
-    default: { theme: 'dark', notifications: true } // Static default
-  },
-  tags: {
-    type: 'json',
-    default: () => ({ createdAt: Date.now(), version: 1 }) // Dynamic default
-  }
+	id: { type: 'string', primary: true },
+	settings: {
+		type: 'json'
+	},
+	metadata: {
+		type: 'json',
+		nullable: true
+	},
+	config: {
+		type: 'json',
+		default: { theme: 'dark', notifications: true } // Static default
+	},
+	tags: {
+		type: 'json',
+		default: () => ({ createdAt: Date.now(), version: 1 }) // Dynamic default
+	}
 }
 ```
 
@@ -605,16 +605,16 @@ const schema: ObjectData = {
 ```typescript
 // Create with any JSON-compatible value
 const record = await items.create({
-  id: 'ITEM-001',
-  settings: { theme: 'dark', fontSize: 14, layout: [1, 2, 3] },
-  metadata: { author: 'John', tags: ['important', 'urgent'] },
-  config: { debug: false }
+	id: 'ITEM-001',
+	settings: { theme: 'dark', fontSize: 14, layout: [1, 2, 3] },
+	metadata: { author: 'John', tags: ['important', 'urgent'] },
+	config: { debug: false }
 })
 
 // Update with a different JSON structure
 const updated = await items.update({
-  id: 'ITEM-001',
-  settings: [1, 2, 3] // Can change from object to array
+	id: 'ITEM-001',
+	settings: [1, 2, 3] // Can change from object to array
 })
 
 // Reading returns the parsed JSON value
@@ -647,40 +647,40 @@ Nested objects allow you to group related data. You must define the structure us
 ```typescript
 // Schema definition with nested object
 const employeeSchema: ObjectData = {
-  id: { type: 'string', primary: true },
-  name: { type: 'string' },
-  contact: {
-    type: 'object',
-    properties: {
-      email: { type: 'string' },
-      phone: { type: 'string' },
-      address: { type: 'string' }
-    }
-  },
-  salary: {
-    type: 'object',
-    properties: {
-      base: { type: 'number' },
-      bonus: { type: 'number', default: 0 },
-      currency: { type: 'string', default: 'USD' }
-    }
-  }
+	id: { type: 'string', primary: true },
+	name: { type: 'string' },
+	contact: {
+		type: 'object',
+		properties: {
+			email: { type: 'string' },
+			phone: { type: 'string' },
+			address: { type: 'string' }
+		}
+	},
+	salary: {
+		type: 'object',
+		properties: {
+			base: { type: 'number' },
+			bonus: { type: 'number', default: 0 },
+			currency: { type: 'string', default: 'USD' }
+		}
+	}
 }
 
 // Create record with nested objects
 const employee = await employees.create({
-  id: 'EMP001',
-  name: 'Jane Smith',
-  contact: {
-    email: 'jane@example.com',
-    phone: '+1 555 123 4567',
-    address: '123 Main St'
-  },
-  salary: {
-    base: 50000,
-    bonus: 5000,
-    currency: 'USD'
-  }
+	id: 'EMP001',
+	name: 'Jane Smith',
+	contact: {
+		email: 'jane@example.com',
+		phone: '+1 555 123 4567',
+		address: '123 Main St'
+	},
+	salary: {
+		base: 50000,
+		bonus: 5000,
+		currency: 'USD'
+	}
 })
 ```
 
@@ -691,22 +691,22 @@ You can pass additional properties to operations via the `Properties` parameter.
 ```typescript
 // Example with custom properties
 const results = await users.find({
-  Selector: 'Filter(Users, [Status] = "active")', // AppSheet filter expression
-  UserEmail: 'admin@example.com', // Email of user making the request
-  Location: 'Mobile', // Location where the request is made from
-  Timezone: 'America/New_York' // Specific timezone for this operation
+	Selector: 'Filter(Users, [Status] = "active")', // AppSheet filter expression
+	UserEmail: 'admin@example.com', // Email of user making the request
+	Location: 'Mobile', // Location where the request is made from
+	Timezone: 'America/New_York' // Specific timezone for this operation
 })
 
 // Create with additional properties
 const newUser = await users.create(
-  {
-    name: 'Peter Johnson',
-    email: 'peter@example.com'
-  },
-  {
-    UserEmail: 'admin@example.com',
-    RunAsUserEmail: 'system@example.com' // Execute as another user
-  }
+	{
+		name: 'Peter Johnson',
+		email: 'peter@example.com'
+	},
+	{
+		UserEmail: 'admin@example.com',
+		RunAsUserEmail: 'system@example.com' // Execute as another user
+	}
 )
 ```
 
@@ -731,17 +731,17 @@ import type { Credentials, SystemContext, ClientConfig, Config } from 'appsheet-
 
 // Schema / data types
 import type {
-  ObjectData,
-  Data,
-  StringData,
-  NumberData,
-  IntegerData,
-  BooleanData,
-  DateData,
-  ArrayData,
-  JsonData,
-  ObjectDataType,
-  BasicTypes
+	ObjectData,
+	Data,
+	StringData,
+	NumberData,
+	IntegerData,
+	BooleanData,
+	DateData,
+	ArrayData,
+	JsonData,
+	ObjectDataType,
+	BasicTypes
 } from 'appsheet-api'
 
 // Request types
